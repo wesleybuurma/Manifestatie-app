@@ -1,0 +1,12 @@
+# Geheimen: NOOIT committen
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+dev-dist/
+.netlify/
+*.log
+.DS_Store
+coverage/
