@@ -4,7 +4,7 @@ Persoonlijke iPhone-PWA waarin Sham haar manifestaties vastlegt, tekenen onderwe
 
 **Uitgangspunt:** de server (Supabase) is de bron van waarheid, de telefoon is alleen een cache. Gegevens worden nooit hard verwijderd.
 
-> Status: **fase 2** (inloggen). Live op **https://mijn-manifestaties.netlify.app** zodra Netlify aan de repo gekoppeld is (zie 1.9).
+> Status: **fase 2** (inloggen). Live op **https://mijn-manifestaties.netlify.app**.
 
 ---
 
@@ -129,7 +129,7 @@ Verwijder daarna de gebruiker onder **Authentication** > **Users**.
 
 ### 1.9 Netlify: de repo koppelen (eenmalig)
 
-Het Netlify-project **mijn-manifestaties** bestaat al, en `VITE_SUPABASE_URL` en `VITE_SUPABASE_ANON_KEY` staan er al in. Wat nog moet:
+Het Netlify-project **mijn-manifestaties** bestaat al, en `VITE_SUPABASE_URL` en `VITE_SUPABASE_ANON_KEY` staan er al in. Tot nu toe zet Claude elke versie er handmatig op (upload). Koppel je de repo, dan gebeurt dat bij elke push vanzelf:
 
 1. Ga naar app.netlify.com > **mijn-manifestaties** > **Project configuration** > **Build & deploy** > **Link repository** (of: **Link to Git**).
 2. Kies **GitHub** en geef Netlify toegang tot de repo **Manifestatie-app**.
