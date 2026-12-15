@@ -12,3 +12,4 @@
 10. **Lighthouse:** de PWA-categorie bestaat vermoedelijk niet meer in Lighthouse 12+. Daarom Lighthouse 11 plus de installeerbaarheidscheck in Chrome. Wordt gecontroleerd in fase 6.
 11. **Foreign key `user_id` zonder cascade:** een gebruiker met data kan niet worden verwijderd.
 12. **Bekende grens:** wat offline is ingevoerd en nog in de outbox staat, gaat verloren als Safari-gegevens worden gewist of de telefoon kwijtraakt vóór de volgende sync.
+13. **Supabase-project (15 december 2026):** gedeeld met werkplaats en de lessen-app (`kryixusjqqjjuxwdlbfl`, Ierland). Reden: het gratis plan staat maar 2 actieve projecten toe. Login-instellingen zijn gedeeld; zie README 1.1 voor de gevolgen. Afwijking van de eis "eu-central-1": het blijft EU, maar het is Ierland.

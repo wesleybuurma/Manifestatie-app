@@ -12,15 +12,24 @@ Persoonlijke iPhone-PWA waarin Sham haar manifestaties vastlegt, tekenen onderwe
 
 De schermnamen in het Supabase-dashboard veranderen af en toe. Staat iets niet precies waar het hieronder staat, zoek dan op de vetgedrukte naam.
 
-### 1.1 Supabase-project aanmaken
+### 1.1 Welk Supabase-project
 
-1. Maak een account op supabase.com en klik **New project**.
-2. **Region: Central EU (Frankfurt)**. Dat is `eu-central-1`.
-3. Kies een sterk **Database password** en zet het direct in je wachtwoordmanager. Je hebt het nodig voor noodherstel (een volledige dump maken).
-4. Staan er opties als **Enable Data API** en **Enable automatic RLS**? Laat ze **aan**. De migratie zet RLS en rechten ook zelf, dus het werkt in beide gevallen.
-5. Het gratis plan is genoeg. Let op: dat plan maakt **geen automatische back-ups**. De vangnetten daarvoor komen in fase 5 (export en keepalive).
+**Gekozen:** het bestaande project **"wesleybuurma's Project"** (ref `kryixusjqqjjuxwdlbfl`, regio Ierland `eu-west-1`). Daarin staan ook `werkplaats` en de lessen-app. Het gratis plan staat maar 2 actieve projecten toe, en die waren allebei in gebruik.
+
+**Gevolgen van het delen. Lees dit voordat je iets aan dat project verandert:**
+
+- **Login is gedeeld.** E-mailsjablonen, SMTP en "Allow new users to sign up" gelden voor het hele project. De lessen-app heeft één account (laatste login september 2026). Wie daar ooit weer inlogt, krijgt een code in plaats van een link.
+- **Raak `public.manifestaties` en `public.tekenen` nooit aan** vanuit migraties van werkplaats of de lessen-app. Geen `drop`, geen `truncate`, geen "reset database".
+- **Code van werkplaats of de lessen-app die de secret/service_role key gebruikt, kan Shams data lezen.** Zet zulke code nooit in een plek waar anderen bij kunnen.
+- **Pauzeer of verwijder dit project nooit** zonder eerst een export van Shams data te maken (zie Noodherstel).
+- Pluspunt: werkplaats houdt het project actief, waardoor het niet snel pauzeert. De keepalive (fase 5) blijft het vangnet.
+- Het gratis plan maakt **geen automatische back-ups**. Daarvoor zijn de export en de herinnering in de app (fase 5).
+
+**Ooit naar een eigen project?** Maak een nieuw project aan in **Central EU (Frankfurt)**, voer de migratie uit (1.2), doe 1.3 tot en met 1.7 opnieuw en zet een export terug met *Alles terugzetten*.
 
 ### 1.2 Database-migratie uitvoeren
+
+> **Al gedaan** op 15 december 2026 voor het project hierboven, als migratie `manifestatie_init`. Alleen nodig voor een nieuw project.
 
 1. Dashboard > **SQL Editor** > **New query**.
 2. Plak de volledige inhoud van `supabase/migrations/20261215000001_init.sql` en klik **Run**.
