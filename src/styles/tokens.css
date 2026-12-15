@@ -1,0 +1,28 @@
+:root {
+  /* Kleuren uit de opdracht. --gold alleen voor decoratie, nooit voor tekst. */
+  --bg: #faf6ef;
+  --card: #efe5d5;
+  --text: #3e2f25;
+  --muted: #6b5a4c;
+  --accent: #a0533a;
+  --accent-pressed: #8a4530;
+  --chip-bg: #dde3d5;
+  --chip-text: #4e5c45;
+  --gold: #c9973f;
+  --line: #e6dbc9;
+  --white: #ffffff;
+  /* Invoerranden: donkerder dan in het ontwerp om 3:1 contrast (WCAG 1.4.11) te halen tegen wit. */
+  --field-border: #9c8b74;
+  --error: #9b2f1f;
+
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Nunito Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --radius-card: 16px;
+  --radius-field: 14px;
+  --tap: 44px;
+  --gutter: 24px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
