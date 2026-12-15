@@ -4,7 +4,7 @@ Persoonlijke iPhone-PWA waarin Sham haar manifestaties vastlegt, tekenen onderwe
 
 **Uitgangspunt:** de server (Supabase) is de bron van waarheid, de telefoon is alleen een cache. Gegevens worden nooit hard verwijderd.
 
-> Status: **fase 1** (database). De app zelf volgt vanaf fase 2.
+> Status: **fase 2** (inloggen). Live op **https://mijn-manifestaties.netlify.app** zodra Netlify aan de repo gekoppeld is (zie 1.9).
 
 ---
 
@@ -127,6 +127,25 @@ delete from public.manifestaties where user_id = '00000000-0000-0000-0000-000000
 
 Verwijder daarna de gebruiker onder **Authentication** > **Users**.
 
+### 1.9 Netlify: de repo koppelen (eenmalig)
+
+Het Netlify-project **mijn-manifestaties** bestaat al, en `VITE_SUPABASE_URL` en `VITE_SUPABASE_ANON_KEY` staan er al in. Wat nog moet:
+
+1. Ga naar app.netlify.com > **mijn-manifestaties** > **Project configuration** > **Build & deploy** > **Link repository** (of: **Link to Git**).
+2. Kies **GitHub** en geef Netlify toegang tot de repo **Manifestatie-app**.
+3. Branch: `main`. De build-instellingen komen uit `netlify.toml` en hoeven niet ingevuld te worden. Laat de velden staan zoals Netlify ze voorstelt.
+4. Klik **Deploy**. Na 1 tot 2 minuten staat de app op `https://mijn-manifestaties.netlify.app`.
+
+Daarna wordt elke push naar `main` vanzelf een nieuwe versie. In de app verschijnt dan onderaan "Er is een nieuwe versie van de app" met een knop **Vernieuwen**.
+
+**Supabase, Site URL:** zet onder **Authentication** > **URL Configuration** de **Site URL** op `https://mijn-manifestaties.netlify.app`. Inloggen met een code gebruikt die URL niet, maar zo verwijst niets in de mails nog naar een oud adres.
+
+### 1.10 Installeren op de iPhone
+
+1. Open **Safari** (niet Chrome) en ga naar `https://mijn-manifestaties.netlify.app`.
+2. Tik op de **deelknop** (vierkant met pijl omhoog) > **Zet op beginscherm** > **Voeg toe**.
+3. Open de app voortaan **via het icoon op het beginscherm**, niet via Safari. Het beginscherm-icoon en Safari hebben elk hun eigen opslag. Inloggen in Safari telt niet voor de app op het beginscherm.
+
 ---
 
 ## 2. Privacy, eerlijk gezegd
@@ -153,6 +172,20 @@ Dit start een tijdelijke Postgres 16, bootst het auth-deel van Supabase na (`sup
 - `ping()`.
 
 Je hebt `initdb`, `pg_ctl` en `psql` nodig. Zet `PG_BIN=/pad/naar/postgres/bin` als ze niet in je PATH staan.
+
+### Inlogtest in de browser (zonder echte mails)
+
+`tests/e2e/inloggen.cjs` test de inlogflow in Chromium met een nagebootste Supabase: geen echte mails, geen echte accounts. Vereist Playwright.
+
+```bash
+npm run build && npx vite preview --port 4173
+```
+
+En in een tweede terminal:
+
+```bash
+node tests/e2e/inloggen.cjs http://localhost:4173 /tmp
+```
 
 ### Hoe last-write-wins werkt
 
