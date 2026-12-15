@@ -35,12 +35,13 @@ const sessie = { access_token: jwt, token_type: 'bearer', expires_in: 3600, expi
     }
     if (url.pathname === '/auth/v1/verify') {
       const body = route.request().postDataJSON();
-      if (body.token !== '123456') return json(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+      if (body.token !== '12345678') return json(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
       return json(200, sessie);
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, body: '' });
     if (url.pathname === '/auth/v1/user') return json(200, user);
     if (url.pathname === '/auth/v1/token') return json(200, sessie);
+    if (url.pathname.startsWith('/rest/v1/') && route.request().method() === 'GET') return json(200, []); // lege database
     return route.abort(); // al het andere: blokkeren
   });
 
@@ -72,30 +73,37 @@ const sessie = { access_token: jwt, token_type: 'bearer', expires_in: 3600, expi
   await page.reload();
   await page.getByLabel('Code uit de mail').waitFor({ timeout: 5000 }).then(() => ok('na herstart: terug bij code invullen'), () => fout('na herstart niet terug bij code'));
 
-  // Verkeerde code (automatisch versturen bij 6 cijfers)
-  await page.getByLabel('Code uit de mail').fill('000000');
+  // 6 van de 8 cijfers: mag NIET automatisch versturen (Supabase-code is hier 8 lang)
+  const verifyVoor = aanroepen.filter((p) => p === '/auth/v1/verify').length;
+  await page.getByLabel('Code uit de mail').fill('123456');
+  await page.waitForTimeout(600);
+  check(aanroepen.filter((p) => p === '/auth/v1/verify').length === verifyVoor, '6 van 8 cijfers: nog niet automatisch verstuurd');
+
+  // Verkeerde code (automatisch versturen bij 8 cijfers)
+  await page.getByLabel('Code uit de mail').fill('00000000');
   await page.getByText('Deze code klopt niet').waitFor({ timeout: 5000 }).then(() => ok('verkeerde code: duidelijke melding, automatisch gecontroleerd'), () => fout('geen melding bij verkeerde code'));
   await page.screenshot({ path: `${schermDir}/3-foute-code.png` });
 
   // Code geplakt met spatie
-  await page.getByLabel('Code uit de mail').fill('123 456');
-  await page.getByText('Je bent ingelogd').waitFor({ timeout: 5000 }).then(() => ok('juiste code (met spatie geplakt) logt in'), () => fout('inloggen met juiste code mislukt'));
+  await page.getByLabel('Code uit de mail').fill('1234 5678');
+  await page.getByRole('navigation', { name: 'Hoofdmenu' }).waitFor({ timeout: 5000 }).then(() => ok('juiste code (met spatie geplakt) logt in'), () => fout('inloggen met juiste code mislukt'));
   check(await page.getByText(/Goede(morgen|middag|navond), Sham/).isVisible(), 'begroeting met naam');
   await page.screenshot({ path: `${schermDir}/4-ingelogd.png` });
 
   // Sessie blijft bewaard
   await page.reload();
-  await page.getByText('Je bent ingelogd').waitFor({ timeout: 5000 }).then(() => ok('na herladen nog ingelogd'), () => fout('sessie niet bewaard'));
+  await page.getByRole('navigation', { name: 'Hoofdmenu' }).waitFor({ timeout: 5000 }).then(() => ok('na herladen nog ingelogd'), () => fout('sessie niet bewaard'));
 
   // Offline openen (service worker moet de app leveren)
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // zorgt dat de SW deze pagina beheert
   await context.setOffline(true);
   await page.reload();
-  await page.getByText('Je bent ingelogd').waitFor({ timeout: 8000 }).then(() => ok('offline openen: app laadt en blijft ingelogd'), () => fout('offline openen mislukt'));
+  await page.getByRole('navigation', { name: 'Hoofdmenu' }).waitFor({ timeout: 8000 }).then(() => ok('offline openen: app laadt en blijft ingelogd'), () => fout('offline openen mislukt'));
   await context.setOffline(false);
 
-  // Uitloggen
+  // Uitloggen (via Instellingen)
+  await page.getByRole('link', { name: 'Instellingen' }).click();
   await page.getByRole('button', { name: 'Uitloggen' }).click();
   await page.getByRole('button', { name: 'Stuur mij een code' }).waitFor({ timeout: 5000 }).then(() => ok('uitloggen werkt'), () => fout('uitloggen mislukt'));
   check((await page.getByLabel('E-mailadres').inputValue()) === 'sham@voorbeeld.nl', 'na uitloggen staat e-mailadres al ingevuld');
@@ -105,8 +113,8 @@ const sessie = { access_token: jwt, token_type: 'bearer', expires_in: 3600, expi
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
   check(installabilityErrors.length === 0, 'installeerbaar volgens Chromium' + (installabilityErrors.length ? ': ' + JSON.stringify(installabilityErrors) : ''));
 
-  const vreemd = aanroepen.filter((p) => !p.startsWith('/auth/v1/'));
-  check(vreemd.length === 0, 'geen andere Supabase-verzoeken dan auth');
+  const vreemd = aanroepen.filter((p) => !p.startsWith('/auth/v1/') && !/^\/rest\/v1\/(manifestaties|tekenen)$/.test(p));
+  check(vreemd.length === 0, 'alleen auth- en eigen-tabelverzoeken naar Supabase' + (vreemd.length ? ': ' + vreemd.join(', ') : ''));
   check(consoleFouten.length === 0, 'geen JavaScript-fouten' + (consoleFouten.length ? ': ' + consoleFouten.join(' | ') : ''));
 
   await browser.close();

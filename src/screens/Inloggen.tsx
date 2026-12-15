@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Patroon } from '../components/Patroon';
+import { CODE_LENGTE } from '../config';
 import {
   OPNIEUW_NA_MS,
   controleerCode,
@@ -80,7 +81,7 @@ export function Inloggen() {
     const schoon = schoonCode(waarde).slice(0, 10);
     setCode(schoon);
     // iOS vult de code vaak automatisch in vanuit Mail: dan meteen controleren.
-    if (schoon.length === 6 && schoon !== laatstGeprobeerd.current) void controleer(schoon);
+    if (schoon.length === CODE_LENGTE && schoon !== laatstGeprobeerd.current) void controleer(schoon);
   }
 
   function anderAdres() {
@@ -103,7 +104,7 @@ export function Inloggen() {
 
       {!wachtend ? (
         <form onSubmit={stuurCode} noValidate>
-          <p className="ondertitel">Log in met je e-mailadres. Je krijgt een code van 6 cijfers in je mail.</p>
+          <p className="ondertitel">Log in met je e-mailadres. Je krijgt een code van {CODE_LENGTE} cijfers in je mail.</p>
           <div className="veld">
             <label htmlFor="email">E-mailadres</label>
             <input
@@ -154,7 +155,7 @@ export function Inloggen() {
               autoComplete="one-time-code"
               pattern="[0-9]*"
               maxLength={10}
-              placeholder="••••••"
+              placeholder={'•'.repeat(CODE_LENGTE)}
               value={code}
               onChange={(e) => wijzigCode(e.target.value)}
               aria-describedby="code-hulp"
@@ -182,7 +183,7 @@ export function Inloggen() {
             </button>
           </div>
           <div className="onderaan">
-            <button type="submit" className="knop knop-primair" disabled={bezig || code.length < 6}>
+            <button type="submit" className="knop knop-primair" disabled={bezig || code.length < CODE_LENGTE}>
               {bezig ? 'Bezig…' : 'Inloggen'}
             </button>
           </div>

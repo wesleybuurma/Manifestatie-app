@@ -104,7 +104,7 @@ Standaard stuurt Supabase een magic link. Die opent Safari in plaats van de app 
 
 Ga naar **Authentication** > **Sign In / Providers** > **Email**:
 - **Enable Email provider**: aan.
-- **Email OTP Length**: `6`, als die optie er staat.
+- **Email OTP Length**: staat op `8` (getest op 15 december). Verander je dit, pas dan ook `CODE_LENGTE` in `src/config.ts` aan.
 - **Email OTP Expiration**: `3600` seconden (1 uur) is prima. Dan heeft Sham tijd om haar mail te openen.
 
 ### 1.8 Na Shams registratie: aanmeldingen dichtzetten
@@ -185,6 +185,14 @@ En in een tweede terminal:
 
 ```bash
 node tests/e2e/inloggen.cjs http://localhost:4173 /tmp
+```
+
+### Schermentest (fase 3)
+
+`tests/e2e/fase3.cjs` doorloopt alle schermen tegen een nagebootste database in het geheugen: aanmaken (met validatie), tekenen toevoegen/bewerken/verwijderen, een serverfout tijdens bewaren, bewerken, filteren, afvinken met viering, delen, loslaten, terugzetten, verwijderen, terugblik, instellingen, en "nieuw toestel" (alles komt terug van de server). Draai hem op dezelfde manier:
+
+```bash
+node tests/e2e/fase3.cjs http://localhost:4173 /tmp
 ```
 
 ### Hoe last-write-wins werkt

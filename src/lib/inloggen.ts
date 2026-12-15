@@ -1,3 +1,4 @@
+import { CODE_LENGTE } from '../config';
 import { supabase } from './supabase';
 
 const OPSLAG = 'manifestaties-inlog';
@@ -115,7 +116,7 @@ export function schoonCode(c: string): string {
 
 export async function controleerCode(email: string, codeRuw: string): Promise<{ ok: true } | { ok: false; fout: string }> {
   const token = schoonCode(codeRuw);
-  if (token.length < 6) return { ok: false, fout: 'De code bestaat uit 6 cijfers.' };
+  if (token.length < CODE_LENGTE) return { ok: false, fout: `De code bestaat uit ${CODE_LENGTE} cijfers.` };
 
   const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
   if (error) return { ok: false, fout: vertaalFout(error) };
